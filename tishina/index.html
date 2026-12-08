@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1118">
+  <meta name="description" content="Тихое цифровое пространство для отдыха, музыки и атмосферы.">
+  <title>тиши́на. — пространство для выдоха</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600;700&family=Unbounded:wght@300;400;500;600&family=Marck+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>try{var t=localStorage.getItem("tishina-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+  <div class="wallpaper" id="wallpaper"></div>
+  <canvas id="live" aria-hidden="true"></canvas>
+  <video class="ambient-video" id="ambientVideo" muted loop playsinline></video>
+  <div class="grain"></div>
+  <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Тишина — главная">тиши́на<span>.</span></a>
+      <nav class="tabs" role="tablist" aria-label="Разделы">
+        <span class="tab-glider" aria-hidden="true"></span>
+        <button class="tab active" role="tab" data-view="home" aria-selected="true">Главная</button>
+        <button class="tab" role="tab" data-view="games" aria-selected="false">Игры</button>
+        <button class="tab" role="tab" data-view="diary" aria-selected="false">Дневник</button>
+      </nav>
+      <nav class="top-actions" aria-label="Настройки">
+        <div class="themes" role="radiogroup" aria-label="Цветовая тема">
+          <button class="swatch" type="button" role="radio" aria-checked="true" data-theme="night" title="Ночная" aria-label="Ночная тема"></button>
+          <button class="swatch" type="button" role="radio" aria-checked="false" data-theme="lavender" title="Лавандовая" aria-label="Лавандовая тема"></button>
+          <button class="swatch" type="button" role="radio" aria-checked="false" data-theme="blue" title="Голубая" aria-label="Голубая тема"></button>
+          <button class="swatch" type="button" role="radio" aria-checked="false" data-theme="warm" title="Тёплая" aria-label="Тёплая тема"></button>
+        </div>
+        <button class="icon-btn" id="mixerBtn" title="Звуки" aria-label="Панель звуков" aria-pressed="false">🔊</button>
+        <button class="icon-btn" id="uploadVideo" title="Добавить видеообои" aria-label="Добавить видеообои">＋</button>
+        <button class="icon-btn" id="fullscreen" title="Полный экран" aria-label="Полный экран">⛶</button>
+        <button class="icon-btn" id="settings" title="Настройки" aria-label="Настройки">⚙</button>
+      </nav>
+    </header>
+
+    <div class="view" id="viewHome">
+    <section class="hero">
+      <div class="eyebrow"><span class="status-dot"></span><span id="sceneStatus">АТМОСФЕРА ВКЛЮЧЕНА</span></div>
+      <h1>Выдохни.</h1>
+      <p class="subtitle">Здесь можно никуда не спешить.<br>Оставь шум снаружи и побудь немного в моменте.</p>
+    </section>
+
+    <section class="dashboard">
+      <article class="panel music-panel">
+        <div class="panel-head">
+          <span class="panel-title">ТВОЁ ПРОСТРАНСТВО</span>
+          <span class="small-label">01 / SOUND</span>
+        </div>
+        <div class="track">
+          <div class="cover" aria-hidden="true">♫</div>
+          <div class="track-meta">
+            <div class="track-name" id="trackName">Тихий вечер</div>
+            <div class="track-artist" id="trackArtist">Локальная музыка · демо</div>
+          </div>
+          <span class="favorite" aria-hidden="true">♡</span>
+        </div>
+        <div class="transport">
+          <button class="control" id="prevTrack" aria-label="Предыдущий трек">◂</button>
+          <button class="control primary" id="playPause" aria-label="Воспроизвести">▶</button>
+          <button class="control" id="nextTrack" aria-label="Следующий трек">▸</button>
+        </div>
+        <div class="progress" id="progress" role="slider" aria-label="Позиция воспроизведения" tabindex="0">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="times"><span id="currentTime">0:00</span><span id="duration">0:00</span></div>
+        <div class="audio-row">
+          <label for="volume">ГРОМКОСТЬ</label>
+          <input id="volume" type="range" min="0" max="1" step="0.01" value="0.65">
+          <button class="control mute-btn" id="mute" aria-label="Выключить звук">◖</button>
+        </div>
+        <div class="bottom-row">
+          <button class="pill" id="addAudio">＋ Файлы с устройства</button>
+          <span class="queue-meta"><span class="small-label" id="audioState">Выбери свой файл</span><button class="pill" id="clearQueue" type="button" hidden>Очистить</button></span>
+        </div>
+        <div class="vk-input-row">
+          <input class="text-field vk-inline" id="audioUrl" type="text" placeholder="Прямая ссылка на mp3…" autocomplete="off" spellcheck="false">
+          <button class="action-btn" id="audioUrlGo" type="button">Добавить</button>
+        </div>
+        <ol class="queue" id="queue"></ol>
+        <audio id="audio" preload="metadata"></audio>
+        <input type="file" id="audioFile" accept="audio/*" multiple hidden>
+      </article>
+
+      <article class="panel atmosphere-panel">
+        <div class="panel-head">
+          <span class="panel-title">СМЕНИТЬ АТМОСФЕРУ</span>
+          <span class="small-label">02 / SCENE</span>
+        </div>
+        <div class="scene-grid">
+          <button class="scene active" data-scene="rain"><span class="scene-art rain-art"></span><span class="scene-name">Дождливый вечер</span></button>
+          <button class="scene" data-scene="forest"><span class="scene-art forest-art"></span><span class="scene-name">Тихий лес</span></button>
+          <button class="scene" data-scene="ocean"><span class="scene-art ocean-art"></span><span class="scene-name">Океан</span></button>
+        </div>
+        <div class="bottom-row">
+          <button class="pill" id="immersionToggle">◉ Режим погружения</button>
+          <span class="small-label">Фон меняется плавно</span>
+        </div>
+        <div class="ambience">
+          <div class="panel-head"><span class="panel-title">ЗВУКИ ПРИРОДЫ</span><span class="small-label">03 / AMBIENCE</span></div>
+          <div class="bottom-row">
+            <button class="pill" id="mixOpen" type="button">🔊 Открыть панель звуков</button>
+            <span class="small-label">дождь · лес · океан</span>
+          </div>
+          <p class="hint">Звук обоев подстраивается под сцену. Громкость — в панели «Звуки».</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel vk-panel">
+      <div class="vk-copy">
+        <h2>Твоя музыка из VK</h2>
+        <ol class="vk-steps">
+          <li>В VK открой плейлист → «Поделиться» → скопируй ссылку (или «Экспортировать» → код для вставки).</li>
+          <li>Нажми кнопку справа и вставь ссылку или код в открывшееся окно.</li>
+          <li>Нажми ▶ в плеере и «Свернуть» — музыка играет в фоне, пока открыта вкладка.</li>
+        </ol>
+      </div>
+      <div class="vk-side">
+        <div class="vk-input-row">
+          <input class="text-field vk-inline" id="vkInline" type="text" placeholder="Ссылка на плейлист VK…" autocomplete="off" spellcheck="false">
+          <button class="action-btn" id="vkGo" type="button">Слушать</button>
+        </div>
+        <button class="pill" id="vkOpen" type="button">Вставить код целиком</button>
+      </div>
+    </section>
+    </div>
+
+    <div class="view games" id="viewGames" hidden>
+      <section class="games-head">
+        <div class="eyebrow"><span class="status-dot"></span><span>ИГРЫ ДЛЯ ПЕРЕДЫШКИ</span></div>
+        <h2 class="games-title">Поиграй спокойно</h2>
+        <p class="subtitle">Музыка продолжит играть, пока ты отдыхаешь за игрой.</p>
+      </section>
+      <section class="game-grid" id="gameGrid">
+        <button class="game-card" type="button" data-game="memory"><span class="game-ico">🌙</span><b>Мемори</b><span>Найди все пары карточек</span></button>
+        <button class="game-card" type="button" data-game="bubbles"><span class="game-ico"><svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+          <defs><radialGradient id="gbub" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".3" stop-color="#cfe9ff" stop-opacity=".3"/><stop offset=".7" stop-color="#9fd0ff" stop-opacity=".12"/><stop offset="1" stop-color="#f0b4ff" stop-opacity=".55"/></radialGradient></defs>
+          <g stroke="#fff" stroke-opacity=".75" stroke-width="1.4" fill="url(#gbub)">
+            <circle cx="26" cy="39" r="20"/><circle cx="48" cy="18" r="11"/><circle cx="52" cy="46" r="6.5"/>
+          </g>
+          <g fill="#fff" fill-opacity=".9"><ellipse cx="18" cy="31" rx="5.5" ry="3" transform="rotate(-38 18 31)"/><ellipse cx="44.5" cy="14" rx="3.2" ry="1.8" transform="rotate(-38 44.5 14)"/><circle cx="50" cy="44" r="1.5"/></g>
+        </svg></span><b>Пузырьки</b><span>Антистресс: лопай и дыши</span></button>
+        <button class="game-card" type="button" data-game="tictactoe"><span class="game-ico">✕</span><b>Крестики-нолики</b><span>Сыграй с компьютером</span></button>
+      </section>
+      <article class="panel game-panel" id="gamePanel" hidden>
+        <div class="panel-head">
+          <button class="pill" id="gameBack" type="button">← Все игры</button>
+          <span class="panel-title" id="gameTitle"></span>
+          <span class="small-label" id="gameStat"></span>
+        </div>
+        <div class="game-stage" id="gameStage"></div>
+        <div class="bottom-row">
+          <button class="pill" id="gameRestart" type="button">↻ Заново</button>
+          <span class="small-label" id="gameHint"></span>
+        </div>
+      </article>
+    </div>
+
+    <div class="view diary" id="viewDiary" hidden>
+      <section class="games-head">
+        <div class="eyebrow"><span class="status-dot"></span><span>ЛИЧНЫЙ ДНЕВНИК</span></div>
+        <h2 class="games-title">Запиши свой день</h2>
+        <p class="subtitle">Записи хранятся только в этом браузере и никуда не отправляются.</p>
+      </section>
+      <div class="book-wrap">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+      <symbol id="hand6" viewBox="0 0 100 100"><g stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="45.5" y="34" width="9" height="28" rx="4.5" transform="rotate(-70 50 62)"/>
+        <rect x="45.5" y="24" width="9" height="38" rx="4.5" transform="rotate(-44 50 62)"/>
+        <rect x="45.5" y="17" width="9" height="45" rx="4.5" transform="rotate(-16 50 62)"/>
+        <rect x="45.5" y="17" width="9" height="45" rx="4.5" transform="rotate(12 50 62)"/>
+        <rect x="45.5" y="24" width="9" height="38" rx="4.5" transform="rotate(40 50 62)"/>
+        <rect x="45.5" y="33" width="9" height="29" rx="4.5" transform="rotate(66 50 62)"/>
+        <ellipse cx="50" cy="71" rx="23" ry="21"/>
+      </g></symbol><filter id="inkfx" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></defs></svg>
+      
+        <div class="book" id="book">
+          <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+          <div class="emblem" aria-hidden="true"><svg viewBox="0 0 100 100"><use href="#hand6"/></svg></div>
+          <svg class="ribbon" id="ribbon" aria-hidden="true" width="1" height="1"><path class="rib-shadow" transform="translate(3 4)"/><path class="rib-base"/><path class="rib-sheen"/></svg>
+          <div class="pages" id="pages">
+            <div class="stage left" id="stageL"></div>
+            <div class="stage right" id="stageR"></div>
+            <div class="spine" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="book-bar">
+          <button class="pill" id="bToc" type="button">☰ Оглавление</button>
+          <button class="pill" id="bPrev" type="button" aria-label="Предыдущая страница">‹</button>
+          <button class="pill" id="bNext" type="button" aria-label="Следующая страница">›</button>
+          <button class="pill" id="bNew" type="button">✎ Новая запись</button>
+        </div>
+        <p class="hint">Листай кнопками, стрелками ← → или свайпом. Страница сама переворачивается после 12 строк, а кнопка «⤵ Страница» продолжает запись на следующем листе. Если очистить данные сайта или сменить устройство, записи пропадут, поэтому иногда скачивай копию в оглавлении.</p>
+        <input type="file" id="dImportFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>ТИШИНА — МЕСТО ДЛЯ ПЕРЕДЫШКИ</span>
+      <span>Звук запускается по твоему нажатию</span>
+    </footer>
+  </main>
+
+  <div class="modal" id="vkModal" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="vkTitle">
+      <h2 id="vkTitle">Слушать из VK</h2>
+      <p>Вставь ссылку на плейлист или альбом VK либо код из «Поделиться → Экспортировать».</p>
+      <textarea class="text-field vk-code-field" id="vkInput" rows="5" placeholder="https://vk.com/music/playlist/… или код для вставки"></textarea>
+      <p class="hint">Играет официальный виджет VK. Приватные плейлисты и треки без доступа могут не воспроизводиться. Ctrl+Enter — добавить.</p>
+      <div class="dialog-actions">
+        <button class="pill" data-close="vkModal">Отмена</button>
+        <button class="action-btn" id="vkApply">Слушать</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="vk-dock" id="vkDock" data-drag="tishina-dock-pos" aria-label="VK Музыка">
+    <div class="vk-dock-head" data-handle>
+      <span class="vk-grip" aria-hidden="true" title="Перетащи плеер">⠿</span><span class="vk-dock-title"><span class="status-dot"></span>VK Музыка</span>
+      <button class="pill" id="vkMin" type="button">Свернуть</button>
+      <button class="pill" id="vkChange" type="button">Сменить</button>
+      <button class="pill" id="vkClear" type="button" aria-label="Убрать плеер">✕</button>
+    </div>
+    <div class="vk-dock-body" id="vkMount"></div>
+  </aside>
+
+  <aside class="mixer" id="mixer" data-drag="tishina-mixer-pos" aria-label="Звуки">
+    <div class="mixer-head" data-handle>
+      <span class="vk-grip" aria-hidden="true">⠿</span>
+      <span class="mixer-title">Звуки</span>
+      <button class="pill" id="mixMute" type="button">Выключить всё</button>
+      <button class="pill" id="mixerClose" type="button" aria-label="Закрыть панель">✕</button>
+    </div>
+    <div class="mixer-body">
+      <label class="mix-row"><span>Общая громкость</span><input id="mixMaster" type="range" min="0" max="1" step="0.01"><output id="mixMasterVal">80%</output></label>
+      <label class="mix-row"><span>Живые обои <em id="mixScene"></em></span><input id="mixAmbient" type="range" min="0" max="1" step="0.01"><output id="mixAmbientVal">35%</output></label>
+      <label class="mix-row"><span>Игры</span><input id="mixGames" type="range" min="0" max="1" step="0.01"><output id="mixGamesVal">70%</output></label>
+      <div class="bottom-row">
+        <button class="pill" id="mixTest" type="button">▶ Проверить звук</button>
+        <span class="small-label">Музыка — в «Твоём пространстве»</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="modal" id="settingsModal" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Настройки атмосферы</h2>
+      <p>Добавь собственное видеообойное видео. Оно останется на твоём устройстве и не будет загружено на сервер.</p>
+      <button class="action-btn" id="settingsVideo">Выбрать видео</button>
+      <p class="hint">На мобильных устройствах браузер может приостанавливать видео для экономии энергии.</p>
+      <div class="dialog-actions"><button class="pill" data-close="settingsModal">Закрыть</button></div>
+    </div>
+  </div>
+
+  <input type="file" id="videoFile" accept="video/*" hidden>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/wallpaper.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/vk-embed.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/drag.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/anim.js"></script>
+  <script src="js/ribbon.js"></script>
+  <script src="js/diary.js"></script>
+  <script src="js/theme.js"></script>
+</body>
+</html>
